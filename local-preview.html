@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本地预览控制台 · 维护页/跳转自检</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 60px;
+    background: radial-gradient(1200px 600px at 50% -10%, #12203f 0%, #080b14 55%);
+    color: #e8eefc;
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    line-height: 1.6; min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: .02em; }
+  .sub { color: #8b9ab8; font-size: 14px; margin-bottom: 28px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(120,160,255,.18);
+    border-radius: 14px; padding: 20px 20px 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25);
+  }
+  .card h2 { font-size: 17px; margin: 0 0 2px; }
+  .host { font-size: 12px; color: #7f8db0; font-family: Consolas, monospace; margin-bottom: 14px; }
+  .stat { display: flex; gap: 18px; margin-bottom: 16px; }
+  .stat div { font-size: 12px; color: #8b9ab8; }
+  .stat b { display: block; font-size: 19px; color: #cfdcff; font-weight: 700; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4b5563; margin-right: 6px; vertical-align: 1px; }
+  .dot.on { background: #2ecc71; box-shadow: 0 0 8px rgba(46,204,113,.8); }
+  .dot.off { background: #e74c3c; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  a.btn {
+    display: inline-block; padding: 8px 14px; border-radius: 9px;
+    font-size: 13px; text-decoration: none; color: #e8eefc;
+    background: rgba(91,140,255,.16); border: 1px solid rgba(91,140,255,.35);
+    transition: .15s;
+  }
+  a.btn:hover { background: rgba(91,140,255,.3); }
+  a.btn.gray { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.14); color: #b9c6e0; }
+  .phone {
+    margin: 20px auto 0; width: 300px; height: 460px;
+    border: 8px solid #1b2438; border-radius: 26px; overflow: hidden;
+    background: #080b14; box-shadow: 0 18px 40px rgba(0,0,0,.5);
+  }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  h3 { font-size: 15px; margin: 34px 0 10px; color: #cfdcff; }
+  p.note { font-size: 13px; color: #8b9ab8; margin: 8px 0; }
+  code, pre {
+    font-family: Consolas, "Courier New", monospace; font-size: 12.5px;
+  }
+  pre {
+    background: #0b1120; border: 1px solid rgba(120,160,255,.18);
+    border-radius: 10px; padding: 12px 14px; overflow-x: auto; color: #a9c2ff;
+    position: relative; margin: 8px 0 0;
+  }
+  .copy {
+    position: absolute; right: 8px; top: 8px; font-size: 11px;
+    background: rgba(91,140,255,.2); border: 1px solid rgba(91,140,255,.4);
+    color: #cfdcff; border-radius: 6px; padding: 3px 8px; cursor: pointer;
+    font-family: inherit;
+  }
+  .copy:hover { background: rgba(91,140,255,.35); }
+  ul { padding-left: 20px; font-size: 13.5px; color: #a7b4cd; }
+  li { margin: 6px 0; }
+  .tip { border-left: 3px solid #5b8cff; padding-left: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>本地预览控制台</h1>
+  <div class="sub">维护模式（跳转 + 兜底遮罩）的自检入口。两个站点都已经起在本地，直接点按钮看效果。</div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span class="dot" id="d1"></span>湖南筑邦 · zhubang</h2>
+      <div class="host">http://127.0.0.1:8096/ · Hugo 构建产物 public/</div>
+      <div class="stat">
+        <div><b>2786</b>页面</div>
+        <div><b>2726</b>已加密</div>
+        <div><b>60</b>跳转桩（无正文）</div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="http://127.0.0.1:8096/" target="_blank">打开首页（应跳升级页）</a>
+        <a class="btn gray" href="http://127.0.0.1:8096/?zb=1" target="_blank">看真实站点（?zb=1）</a>
+        <a class="btn gray" href="http://127.0.0.1:8096/faq/" target="_blank">内页示例 /faq/</a>
+        <a class="btn gray" href="http://127.0.0.1:8096/upgrade.html" target="_blank">只看升级页</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" id="d2"></span>筑邦美业达 · meiyad</h2>
+      <div class="host">http://127.0.0.1:8097/ · Hugo 构建产物 public/</div>
+      <div class="stat">
+        <div><b>109</b>页面</div>
+        <div><b>109</b>已加密</div>
+        <div><b>0</b>明文残留</div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="http://127.0.0.1:8097/" target="_blank">打开首页（应跳升级页）</a>
+        <a class="btn gray" href="http://127.0.0.1:8097/?zb=1" target="_blank">看真实站点（?zb=1）</a>
+        <a class="btn gray" href="http://127.0.0.1:8097/zizhi-zongchengbao.html" target="_blank">内页示例 /资质总承包</a>
+        <a class="btn gray" href="http://127.0.0.1:8097/upgrade.html" target="_blank">只看升级页</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone">
+    <iframe src="http://127.0.0.1:8097/upgrade.html" title="升级页预览"></iframe>
+  </div>
+
+  <h3>一、验证「人类打开会跳转」</h3>
+  <p class="note">点上面对应站点的「打开首页」，地址栏应该变成 <code>/upgrade.html</code>，按返回键回不到原页面（用的是 replace）。</p>
+
+  <h3>二、验证「搜索引擎看到的是原页面」</h3>
+  <p class="note">浏览器改不了 UA，用命令模拟百度蜘蛛，看返回的是不是原始标题：</p>
+  <pre><button class="copy" data-c="curl.exe -s -A &quot;Baiduspider&quot; http://127.0.0.1:8097/zizhi-zongchengbao.html | Select-String 建筑资质代办">curl.exe -s -A "Baiduspider" http://127.0.0.1:8097/zizhi-zongchengbao.html | Select-String 建筑资质代办</button>curl.exe -s -A "Baiduspider" http://127.0.0.1:8097/zizhi-zongchengbao.html | Select-String 建筑资质代办</pre>
+  <p class="note">有输出＝爬虫拿到了原页面；无输出＝被跳转拦了（说明白名单没生效，需要回来看）。</p>
+
+  <h3>三、验证「代码是密文」</h3>
+  <p class="note">在原页面右键「查看网页源代码」，Ctrl+F 搜这三个词，应该全部 0 结果：</p>
+  <ul>
+    <li><code>/upgrade.html</code>（跳转地址已被加密）</li>
+    <li><code>暂时关闭</code>（兜底文案已被加密）</li>
+    <li><code>upgrade-layer</code>（遮罩的 DOM id 已被加密）</li>
+  </ul>
+  <p class="note tip">页面里只剩下类似 <code>atob(...)</code> + <code>new Function(s)()</code> 的一段乱码密文。</p>
+
+  <h3>四、恢复上线</h3>
+  <ul>
+    <li>zhubang：<code>hugo.toml</code> 里 <code>upgradeMode = false</code>，重新构建部署，脚本和遮罩一起消失。</li>
+    <li>meiyad：<code>hugo-meiyad/config.toml</code> 里 <code>upgradeMode = false</code>，重新构建上传整包。</li>
+  </ul>
+
+  <p class="note" style="margin-top:28px;opacity:.7">本地服务由 <code>python -m http.server</code> 提供，关掉窗口或重启电脑后需要重新起；需要我重起就说一声。</p>
+</div>
+
+<script>
+  // 端口在线检测（file:// 下也能用 no-cors 探测）
+  function probe(port, id) {
+    var dot = document.getElementById(id);
+    fetch('http://127.0.0.1:' + port + '/', { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { dot.className = 'dot on'; })
+      .catch(function () { dot.className = 'dot off'; });
+  }
+  probe(8096, 'd1');
+  probe(8097, 'd2');
+
+  document.querySelectorAll('.copy').forEach(function (b) {
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.getAttribute('data-c')).then(function () {
+        var t = b.textContent; b.textContent = '已复制';
+        setTimeout(function () { b.textContent = t; }, 1200);
+      });
+    });
+  });
+</script>
+</body>
+</html>
